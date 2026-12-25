@@ -1,21 +1,35 @@
 //! The icon and menu in the notification area.
-use std::sync::mpsc::{self, Receiver, Sender};
+mod menu;
+mod paint;
+
+use std::sync::{
+    Arc, Mutex,
+    mpsc::{self, Receiver, Sender},
+};
 
 use tray_icon::{
     Icon, MouseButton, TrayIcon, TrayIconBuilder, TrayIconEvent,
-    menu::{ContextMenu as _, Menu, MenuEvent, MenuItem, PredefinedMenuItem},
+    menu::{MenuEvent, MenuId},
 };
-use windows::Win32::UI::WindowsAndMessaging::{HMENU, SetMenuDefaultItem};
 
-use crate::session::Phase;
+use crate::{session::Phase, view::Feature};
+pub use menu::{Status, Update};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Command {
     Open,
+    Settings,
     Switch,
     SwitchWithoutResolution,
+    Feature(Feature),
+    Sounds,
+    ReviewUpdate,
+    CheckUpdate,
     Quit,
 }
+
+/// Which command each item of the current menu sends.
+type Commands = Arc<Mutex<Vec<(MenuId, Command)>>>;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum Light {
@@ -52,9 +66,11 @@ impl Light {
 
 pub struct Tray {
     icon: TrayIcon,
-    switch: MenuItem,
-    switch_without_resolution: MenuItem,
-    shown: Option<(Phase, Light)>,
+    /// The menu paints its background with this brush until the next menu.
+    brush: Option<paint::Brush>,
+    commands: Commands,
+    light: Light,
+    shown: Option<Status>,
 }
 
 impl Tray {
@@ -64,105 +80,75 @@ impl Tray {
         wake: impl Fn() + Clone + Send + Sync + 'static,
     ) -> Result<(Self, Sender<Command>, Receiver<Command>), String> {
         let (sender, receiver) = mpsc::channel();
-        let (icon, switch, switch_without_resolution) =
-            build(sender.clone(), wake).map_err(|error| error.to_string())?;
+        let commands = Commands::default();
+        listen(sender.clone(), commands.clone(), wake);
+        let icon = TrayIconBuilder::new()
+            .with_tooltip(crate::NAME)
+            .with_icon(Light::Desktop.icon()?)
+            .with_menu_on_left_click(false)
+            .build()
+            .map_err(|error| error.to_string())?;
         let tray = Self {
             icon,
-            switch,
-            switch_without_resolution,
+            brush: None,
+            commands,
+            light: Light::Desktop,
             shown: None,
         };
         Ok((tray, sender, receiver))
     }
 
-    pub fn show(&mut self, phase: Phase, bright: bool) -> Result<(), String> {
-        let light = Light::new(phase, bright);
-        let shown = self.shown.replace((phase, light));
-        if shown.is_none_or(|(before, _)| before != phase) {
-            self.switch.set_text(label(phase));
-            self.switch.set_enabled(!phase.is_busy());
-            self.switch_without_resolution
-                .set_enabled(phase == Phase::Desktop);
-        }
-        if shown.is_none_or(|(_, before)| before != light) {
-            let icon = light.icon()?;
+    pub fn show(&mut self, status: Status, bright: bool) -> Result<(), String> {
+        let light = Light::new(status.phase, bright);
+        if light != self.light {
             self.icon
-                .set_icon(Some(icon))
+                .set_icon(Some(light.icon()?))
                 .map_err(|error| error.to_string())?;
+            self.light = light;
         }
+        // An open menu keeps its items. The next pass brings the new ones.
+        if self.shown.as_ref() == Some(&status) || paint::is_menu_open() {
+            return Ok(());
+        }
+        let menu = menu::build(&status.rows()).map_err(|error| error.to_string())?;
+        *self.commands.lock().unwrap() = menu.commands;
+        let brush = paint::style(&self.icon, &menu.popup, &menu.looks);
+        self.icon.set_menu(Some(Box::new(menu.popup)));
+        self.brush = brush;
+        self.icon
+            .set_tooltip(Some(status.tooltip()))
+            .map_err(|error| error.to_string())?;
+        self.shown = Some(status);
         Ok(())
     }
 }
 
-type Built = (TrayIcon, MenuItem, MenuItem);
-
-fn build(
-    commands: Sender<Command>,
+fn listen(
+    sender: Sender<Command>,
+    commands: Commands,
     wake: impl Fn() + Clone + Send + Sync + 'static,
-) -> Result<Built, Box<dyn std::error::Error>> {
-    let item = |text: &str| MenuItem::new(text, true, None);
-    let open = item("Open WideShift");
-    let switch = item(&label(Phase::Desktop));
-    let without_resolution = item("Enter Gaming Mode, keep resolution");
-    let quit = item("Quit");
-    let menu = Menu::new();
-    menu.append_items(&[
-        &open,
-        &PredefinedMenuItem::separator(),
-        &switch,
-        &without_resolution,
-        &PredefinedMenuItem::separator(),
-        &quit,
-    ])?;
-    // Windows shows the action of a double click in bold.
-    unsafe { SetMenuDefaultItem(HMENU(menu.hpopupmenu() as *mut _), 0, 1) }?;
-
-    let icon = TrayIconBuilder::new()
-        .with_tooltip(crate::NAME)
-        .with_icon(Light::Desktop.icon()?)
-        .with_menu(Box::new(menu))
-        .with_menu_on_left_click(false)
-        .build()?;
-
-    let ids = [
-        (open.id().clone(), Command::Open),
-        (switch.id().clone(), Command::Switch),
-        (
-            without_resolution.id().clone(),
-            Command::SwitchWithoutResolution,
-        ),
-        (quit.id().clone(), Command::Quit),
-    ];
+) {
+    let refresh = wake.clone();
     let send = move |command| {
-        let _ = commands.send(command);
+        let _ = sender.send(command);
         wake();
     };
     let click = send.clone();
     MenuEvent::set_event_handler(Some(move |event: MenuEvent| {
-        if let Some((_, command)) = ids.iter().find(|(id, _)| *id == event.id) {
+        let commands = commands.lock().unwrap();
+        if let Some((_, command)) = commands.iter().find(|(id, _)| *id == event.id) {
             send(*command);
         }
     }));
-    TrayIconEvent::set_event_handler(Some(move |event| {
-        if let TrayIconEvent::DoubleClick {
+    TrayIconEvent::set_event_handler(Some(move |event| match event {
+        TrayIconEvent::DoubleClick {
             button: MouseButton::Left,
             ..
-        } = event
-        {
-            click(Command::Open);
-        }
+        } => click(Command::Open),
+        // Something may have changed behind an open menu.
+        TrayIconEvent::Enter { .. } | TrayIconEvent::Leave { .. } => refresh(),
+        _ => {}
     }));
-    Ok((icon, switch, without_resolution))
-}
-
-fn label(phase: Phase) -> String {
-    match phase {
-        Phase::Desktop | Phase::EnterPressed => "Enter Gaming Mode".into(),
-        Phase::Countdown(digit) => format!("Entering in {digit}…"),
-        Phase::Activating => "Entering…".into(),
-        Phase::Gaming | Phase::RestorePressed => "Return to Desktop Mode".into(),
-        Phase::Restoring => "Returning…".into(),
-    }
 }
 
 #[cfg(test)]

@@ -1,6 +1,6 @@
 [package]
 name = "wideshift"
-version = "4.1.0"
+version = "4.1.1"
 edition = "2024"
 rust-version = "1.100"
 description = "Switch an ultrawide Windows 11 desktop into a focused gaming setup with one button."
@@ -19,6 +19,7 @@ serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"
 tempfile = "3"
+tiny-skia = "0.11"
 tray-icon = { version = "0.23.1", default-features = false }
 ueye = { default-features = false, features = ["iced-minimal", "iced-font-sans", "config"], git = "https://github.com/tracel-ai/ueye", tag = "v0.23.4", version = "=0.23.4" }
 ureq = { version = "3.6", default-features = false, features = ["rustls"] }
@@ -37,6 +38,9 @@ windows = { version = "0.62.2", features = [
     "Win32_System_Registry",
     "Win32_System_Threading",
     "Win32_System_Variant",
+    "Win32_UI_Accessibility",
+    "Win32_UI_Controls",
+    "Win32_UI_HiDpi",
     "Win32_UI_Shell",
     "Win32_UI_Shell_PropertiesSystem",
     "Win32_UI_WindowsAndMessaging",

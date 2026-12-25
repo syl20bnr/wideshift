@@ -22,7 +22,7 @@ use crate::{
     chrome::{self, DIM, FAINT, GREEN, LG, MD, ORANGE, PURPLE, SM, XS, display, shimmer},
     display::Resolution,
     session::{Phase, Session},
-    tray::{Command, Tray},
+    tray::{Command, Status as TrayStatus, Tray, Update as TrayUpdate},
     update::{Restart, Status, Updates},
 };
 
@@ -57,7 +57,7 @@ pub enum Page {
     Support,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Feature {
     Taskbar,
     Icons,
@@ -252,12 +252,32 @@ impl App {
     fn sync_tray(&mut self) {
         let now = Instant::now();
         let bright = self.session.is_blink_bright(now);
-        let phase = self.phase();
+        let status = self.tray_status();
         if let Some(desktop) = &mut self.desktop
-            && let Err(error) = desktop.tray.show(phase, bright)
+            && let Err(error) = desktop.tray.show(status, bright)
         {
             self.session
                 .report(format!("Could not update the tray icon: {error}"));
+        }
+    }
+
+    fn tray_status(&self) -> TrayStatus {
+        let settings = &self.session.settings;
+        let active = settings.active_mode_features.as_ref();
+        TrayStatus {
+            phase: self.phase(),
+            desktop: settings.desktop_resolution,
+            game: self.game(),
+            features: active.unwrap_or(&settings.features).clone(),
+            editable: self.session.is_editable(),
+            sounds: settings.sounds_enabled,
+            update: match &self.updates.status {
+                Status::Current => None,
+                Status::Checking => Some(TrayUpdate::Checking),
+                Status::Installing => Some(TrayUpdate::Installing),
+                Status::Available(release) => Some(TrayUpdate::Available(release.version.clone())),
+                Status::Failed(_) => Some(TrayUpdate::Failed),
+            },
         }
     }
 
@@ -282,6 +302,23 @@ impl App {
                 if !self.session.settings.gaming_mode_active {
                     self.switch(false);
                 }
+            }
+            Command::Settings => {
+                self.show_window();
+                self.page = Page::Settings;
+            }
+            Command::Feature(feature) => self.update(Message::Feature(feature)),
+            Command::Sounds => {
+                let sounds = self.session.settings.sounds_enabled;
+                self.update(Message::Sounds(!sounds));
+            }
+            Command::ReviewUpdate => {
+                self.show_window();
+                self.page = Page::Update;
+            }
+            Command::CheckUpdate => {
+                self.show_window();
+                self.update(Message::CheckUpdate);
             }
             Command::Quit => self.quit = true,
         }

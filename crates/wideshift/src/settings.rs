@@ -139,7 +139,7 @@ fn save_ron(path: &Path, value: &impl Serialize) -> Result<(), String> {
     write_atomically(path, &text)
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(default)]
 pub struct FeatureChoices {
     pub change_resolution: bool,

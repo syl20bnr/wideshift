@@ -35,7 +35,7 @@ Pick what Gaming Mode does. Everything is optional.
 2. **Choose** your gaming resolution and loadout.
 3. **Hit Enter Gaming Mode** and ride the countdown.
 
-WideShift lives in the system tray. Double-click its icon to open it, or right-click to switch modes. It checks for new releases and updates itself when you say so.
+WideShift lives in the system tray. Double-click its icon to open it, or right-click to switch modes and change your loadout. It checks for new releases and updates itself when you say so.
 
 > [!TIP]
 > Coming from Borderless Gaming Desktop? Quit it, then start WideShift. Your settings come along.
@@ -56,7 +56,7 @@ cargo xtask notices  # list the licenses of all dependencies
 
 1. Set the version in `crates/wideshift/Cargo.toml` and describe it in `CHANGELOG.md`.
 2. Run `cargo xtask sponsors` to update the sponsors in the settings.
-3. Push a matching tag, such as `v4.1.0`.
+3. Push a matching tag, such as `v4.1.1`.
 
 The workflow needs the `UEYE_READ_TOKEN` secret: a fine-grained token with read-only Contents access to `tracel-ai/ueye`. Set `WINDOWS_PFX_BASE64` and `WINDOWS_PFX_PASSWORD` as well to sign the app and its installer.
 

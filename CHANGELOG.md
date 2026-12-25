@@ -1,5 +1,11 @@
 # WideShift changelog
 
+## 4.1.1
+
+### Changed
+
+- **A new tray menu.** Right-click the WideShift icon for a menu in the look of the app. It shows the mode and resolution you are in, switches modes, changes your loadout and sounds, opens the settings, and tells you when there is an update.
+
 ## 4.1.0
 
 ### Added
