@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1f1938"/>
+      <stop offset="1" stop-color="#0b0915"/>
+    </linearGradient>
+    <radialGradient id="haze" cx=".5" cy=".5" r=".62">
+      <stop offset="0" stop-color="#8b6cff" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#8b6cff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="game" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8dffc4"/>
+      <stop offset="1" stop-color="#3df096"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+  </defs>
+  <path d="M22 3H106L125 22V106L106 125H22L3 106V22Z" fill="url(#tile)" stroke="#8b6cff" stroke-opacity=".6" stroke-width="2"/>
+  <path d="M22 3H106L125 22V106L106 125H22L3 106V22Z" fill="url(#haze)"/>
+  <rect x="9" y="37" width="110" height="54" rx="7" fill="none" stroke="#8b6cff" stroke-width="7" filter="url(#glow)" opacity=".55"/>
+  <rect x="9" y="37" width="110" height="54" rx="7" fill="#0f0b1f" stroke="#8b6cff" stroke-width="5"/>
+  <rect x="38" y="42" width="52" height="44" rx="4" fill="#5dffab" filter="url(#glow)" opacity=".75"/>
+  <rect x="38" y="43" width="52" height="42" rx="3" fill="url(#game)"/>
+  <path d="M18 53L29 64L18 75M110 53L99 64L110 75" fill="none" stroke="#cfc3ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

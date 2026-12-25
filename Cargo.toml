@@ -1,0 +1,19 @@
+[workspace]
+resolver = "3"
+members = ["crates/wideshift", "scenes", "xtask"]
+default-members = ["crates/wideshift"]
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "z"
+strip = "symbols"
+
+# The hero draws a frame on every tick, on the processor.
+[profile.dev.package]
+tiny-skia = { opt-level = 3 }
+tiny-skia-path = { opt-level = 3 }
+
+[profile.release.package]
+tiny-skia = { opt-level = 3 }
+tiny-skia-path = { opt-level = 3 }

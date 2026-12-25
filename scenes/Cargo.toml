@@ -1,0 +1,9 @@
+[package]
+name = "wideshift-scenes"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+ueye-iced-testkit = { default-features = false, git = "https://github.com/tracel-ai/ueye", tag = "v0.23.4", version = "=0.23.4" }
+wideshift = { path = "../crates/wideshift" }

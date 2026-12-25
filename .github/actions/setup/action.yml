@@ -1,0 +1,35 @@
+name: Set up WideShift
+description: Install the pinned Rust toolchain and the locked dependencies.
+inputs:
+  ueye-read-token:
+    description: Read-only token for the private Ueye sources.
+    required: false
+runs:
+  using: composite
+  steps:
+    - name: Install Rust from rust-toolchain.toml
+      shell: bash
+      run: rustup toolchain install --no-self-update
+
+    # UEYE_READ_TOKEN is a fine-grained token with read-only Contents access
+    # to tracel-ai/ueye. The helper lives only for this fetch, before any
+    # project code or build scripts run.
+    - name: Fetch locked dependencies
+      env:
+        UEYE_READ_TOKEN: ${{ inputs.ueye-read-token }}
+        CARGO_NET_GIT_FETCH_WITH_CLI: "true"
+        GIT_TERMINAL_PROMPT: "0"
+        GIT_CONFIG_COUNT: "3"
+        GIT_CONFIG_KEY_0: credential.helper
+        GIT_CONFIG_VALUE_0: ""
+        GIT_CONFIG_KEY_1: credential.useHttpPath
+        GIT_CONFIG_VALUE_1: "true"
+        GIT_CONFIG_KEY_2: credential.https://github.com/tracel-ai/ueye.helper
+        GIT_CONFIG_VALUE_2: >-
+          !read_ueye() {
+            if [ "$1" = get ] && [ -n "$UEYE_READ_TOKEN" ]; then
+              printf "username=x-access-token\npassword=%s\n" "$UEYE_READ_TOKEN";
+            fi;
+          }; read_ueye
+      shell: bash
+      run: cargo fetch --locked --target host-tuple
