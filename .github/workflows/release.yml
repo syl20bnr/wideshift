@@ -31,6 +31,7 @@ jobs:
             echo "::error::Expected tag v$version for this version of WideShift"
             exit 1
           fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
 
       - name: Test
         run: cargo test --locked --package wideshift
@@ -38,18 +39,11 @@ jobs:
       - name: Build
         run: cargo build --locked --release --package wideshift
 
-      # The updater looks for this name.
-      - name: Collect the executable
-        shell: bash
-        run: |
-          mkdir release
-          cp target/release/wideshift.exe release/WideShift-windows-x86_64.exe
-
-      - name: Sign the executable
+      - name: Create the installer and the portable executable
         env:
           WINDOWS_PFX_BASE64: ${{ secrets.WINDOWS_PFX_BASE64 }}
           WINDOWS_PFX_PASSWORD: ${{ secrets.WINDOWS_PFX_PASSWORD }}
-        run: ./.github/sign.ps1 release/WideShift-windows-x86_64.exe
+        run: ./packaging/release-windows.ps1
 
       - uses: actions/upload-artifact@v7
         with:
@@ -76,13 +70,14 @@ jobs:
           name: wideshift
           path: release/
 
-      - name: Publish the executable, checksum and release notes
+      - name: Publish the packages, checksums and release notes
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd release
-          sha256sum -- WideShift-windows-x86_64.exe > SHA256SUMS
+          assets=(WideShift-windows-x86_64-setup.exe WideShift-windows-x86_64.exe)
+          sha256sum -- "${assets[@]}" > SHA256SUMS
           notes=$(awk -v heading="## ${GITHUB_REF_NAME#v}" '
             /^## / { show = ($0 == heading); next }
             show { print }
@@ -92,4 +87,4 @@ jobs:
             options=(--notes "$notes")
           fi
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-            --verify-tag "${options[@]}" WideShift-windows-x86_64.exe SHA256SUMS
+            --verify-tag "${options[@]}" "${assets[@]}" SHA256SUMS

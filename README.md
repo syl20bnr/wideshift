@@ -31,7 +31,7 @@ Pick what Gaming Mode does. Everything is optional.
 
 ## Get started
 
-1. **[Download](https://github.com/syl20bnr/wideshift/releases/latest)** the `.exe` and run it. There is no installer.
+1. **[Download](https://github.com/syl20bnr/wideshift/releases/latest)** `WideShift-windows-x86_64-setup.exe` and run it. It needs no administrator rights. `WideShift-windows-x86_64.exe` runs without installing.
 2. **Choose** your gaming resolution and loadout.
 3. **Hit Enter Gaming Mode** and ride the countdown.
 
@@ -56,9 +56,9 @@ cargo xtask notices  # list the licenses of all dependencies
 
 1. Set the version in `crates/wideshift/Cargo.toml` and describe it in `CHANGELOG.md`.
 2. Run `cargo xtask sponsors` to update the sponsors in the settings.
-3. Push a matching tag, such as `v4.0.0`.
+3. Push a matching tag, such as `v4.1.0`.
 
-The workflow needs the `UEYE_READ_TOKEN` secret: a fine-grained token with read-only Contents access to `tracel-ai/ueye`. Set `WINDOWS_PFX_BASE64` and `WINDOWS_PFX_PASSWORD` as well to sign the executable.
+The workflow needs the `UEYE_READ_TOKEN` secret: a fine-grained token with read-only Contents access to `tracel-ai/ueye`. Set `WINDOWS_PFX_BASE64` and `WINDOWS_PFX_PASSWORD` as well to sign the app and its installer.
 
 </details>
 

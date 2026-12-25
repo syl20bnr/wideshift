@@ -449,6 +449,23 @@ mod tests {
     }
 
     #[test]
+    fn the_uninstaller_recognizes_gaming_mode() {
+        let uninstaller = include_str!("../../../packaging/windows.iss");
+        let mark = "active:true";
+        assert!(uninstaller.contains(&format!("Pos('{mark}'")));
+        assert!(uninstaller.contains(&format!(r"WideShift\{MODE_STATE_FILE}")));
+        for active in [true, false] {
+            let state = DurableModeState {
+                active,
+                active_mode_features: Some(FeatureChoices::default()),
+                ..DurableModeState::default()
+            };
+            let text = ron::to_string(&state).unwrap();
+            assert_eq!(text.contains(mark), active, "{text}");
+        }
+    }
+
+    #[test]
     fn taskbar_auto_hide_is_enabled_by_default() {
         assert!(Settings::default().features.taskbar_auto_hide);
     }

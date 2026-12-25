@@ -1,5 +1,11 @@
 # WideShift changelog
 
+## 4.1.0
+
+### Added
+
+- **An installer.** It puts WideShift in the start menu for your account, without administrator rights, and in the list of installed apps. The portable `.exe` is still there.
+
 ## 4.0.0
 
 ### Added
