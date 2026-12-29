@@ -61,7 +61,7 @@ pub fn options() -> HostOptions {
         icon: Some(include_bytes!("../assets/app.png").as_slice().into()),
         centered: true,
         size: (WIDTH, 768.),
-        min_size: Some((WIDTH, 420.)),
+        min_size: Some((WIDTH, 454.)),
         fixed_width: true,
         theme: theme(),
         windows_corner_cut: 12,
@@ -144,6 +144,7 @@ mod tests {
         let (min_width, min_height) = window.min_size.unwrap();
         assert!(window.fixed_width);
         assert_eq!(window.size.0, min_width);
+        assert_eq!(min_height, 454.);
         assert!(window.size.1 > min_height);
     }
 }
