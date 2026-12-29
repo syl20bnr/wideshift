@@ -54,13 +54,15 @@ pub fn register_logo_font() {
 }
 
 pub fn options() -> HostOptions {
+    const WIDTH: f32 = 540.;
     HostOptions {
         title: NAME.into(),
         app_id: Some("wideshift".into()),
         icon: Some(include_bytes!("../assets/app.png").as_slice().into()),
         centered: true,
-        size: (540., 768.),
-        min_size: Some((460., 420.)),
+        size: (WIDTH, 768.),
+        min_size: Some((WIDTH, 420.)),
+        fixed_width: true,
         theme: theme(),
         windows_corner_cut: 12,
         ..Default::default()
@@ -98,11 +100,10 @@ pub fn shell<M: Clone + 'static>(
     let room = ueye::state::window_titlebar();
     let right = match room {
         Some(room) if room.right > 0. => {
-            // Ueye reserves 24 points of drag space beside the controls. The
-            // middle of the bar already drags.
-            let controls = WindowControlPosition::TopRight;
-            let (_, reserved) = controls.insets_for_drag_width_points(24.);
-            room.right * controls.strip_width_points() / reserved
+            // Ueye scales minimize, close and 24 points of drag space together.
+            // The middle of the bar already drags, so reserve just the buttons.
+            let strip = 2. * WindowControlPosition::TopRight.button_width_points();
+            room.right * strip / (strip + 24.)
         }
         _ => 12.,
     };
@@ -131,4 +132,18 @@ pub fn shell<M: Clone + 'static>(
         .center_window_controls(true)
         .key("titlebar");
     shimmer::window(shell.header(header), gaming)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_window_can_shrink_vertically_but_cannot_maximize() {
+        let window = options();
+        let (min_width, min_height) = window.min_size.unwrap();
+        assert!(window.fixed_width);
+        assert_eq!(window.size.0, min_width);
+        assert!(window.size.1 > min_height);
+    }
 }
