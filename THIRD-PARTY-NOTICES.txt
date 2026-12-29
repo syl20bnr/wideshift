@@ -232,7 +232,7 @@ Copyright (c) 2019 Carl Lerche
 serde-wasm-bindgen 0.6.5
 Copyright (c) 2019 Cloudflare, Inc.
 
-font-types 0.10.1, font-types 0.11.3, read-fonts 0.35.0, read-fonts 0.39.2, skrifa 0.37.0, skrifa 0.42.1
+font-types 0.10.1, read-fonts 0.35.0, skrifa 0.37.0
 Copyright (c) 2019 Colin Rothfels
 
 font-types 0.12.7, read-fonts 0.41.0, skrifa 0.44.0
@@ -359,7 +359,7 @@ Copyright (c) 2025 The gfx-rs developers
 bit-set 0.10.0
 Copyright (c) 2026 The Rust Project Developers
 
-ueye 0.23.4, ueye-core 0.23.4, ueye-dioxus 0.23.4, ueye-egui 0.23.4, ueye-gpu 0.23.4, ueye-iced 0.23.4, ueye-iced-accesskit 0.23.4, ueye-iced-display 0.23.4, ueye-layout 0.23.4, ueye-ratatui 0.23.4, ueye-scene3d 0.23.4, ueye-ui 0.23.4, ueye-win32 0.23.4
+ueye 0.25.3, ueye-core 0.25.3, ueye-dioxus 0.25.3, ueye-egui 0.25.3, ueye-gpu 0.25.3, ueye-iced 0.25.3, ueye-iced-accesskit 0.25.3, ueye-iced-display 0.25.3, ueye-layout 0.25.3, ueye-ratatui 0.25.3, ueye-scene3d 0.25.3, ueye-ui 0.25.3, ueye-win32 0.25.3
 Copyright (c) 2026 Tracel
 
 dioxus-config-macros 0.7.10
@@ -396,7 +396,7 @@ Copyright (c) Jonathan Kelley, Evan Almloff
 enum-map 3.1.0
 Copyright (c) Luna Borowska
 
-windows 0.62.2, windows-collections 0.3.2, windows-core 0.62.2, windows-future 0.3.2, windows-link 0.2.1, windows-numerics 0.3.1, windows-result 0.4.1, windows-strings 0.5.1, windows-sys 0.52.0, windows-sys 0.61.2, windows-targets 0.52.6, windows-threading 0.2.1, windows_x86_64_msvc 0.52.6
+windows 0.62.2, windows-collections 0.3.2, windows-core 0.62.2, windows-future 0.3.2, windows-link 0.101.0, windows-link 0.2.1, windows-numerics 0.3.1, windows-result 0.4.1, windows-strings 0.5.1, windows-sys 0.101.0, windows-sys 0.52.0, windows-sys 0.61.2, windows-targets 0.52.6, windows-threading 0.2.1, windows_x86_64_msvc 0.52.6
 Copyright (c) Microsoft Corporation.
 
 lyon 1.0.19, lyon_algorithms 1.0.22, lyon_geom 1.0.20, lyon_path 1.0.19, lyon_tessellation 1.0.23, svg_fmt 0.4.5
@@ -426,8 +426,8 @@ Copyright (c) [2021] [Marvin Countryman]
 render3d 0.1.0
 Copyright (c) the render3d 0.1.0 contributors
 
-ueye-query 0.23.4
-Copyright (c) the ueye-query 0.23.4 contributors
+ueye-query 0.25.3
+Copyright (c) the ueye-query 0.25.3 contributors
 
 zune-core 0.4.12
 Copyright (c) the zune-core 0.4.12 contributors
