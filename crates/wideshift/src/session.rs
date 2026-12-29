@@ -48,17 +48,18 @@ impl Phase {
     }
 
     pub fn is_gaming(self) -> bool {
-        matches!(self, Self::Gaming | Self::RestorePressed)
+        matches!(self, Self::Activating | Self::Gaming | Self::RestorePressed)
     }
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum Step {
     Pressed,
-    /// The digits and the drop.
     Countdown,
-    /// Shown once before Windows blocks the thread with the changes.
-    Applying,
+    /// Gaming Mode is active while the last beats animate.
+    Drop,
+    /// Shown once before Windows blocks the thread during restore.
+    Restoring,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -238,7 +239,7 @@ impl Session {
         };
         match (gaming, transition.step) {
             (false, Step::Pressed) => Phase::EnterPressed,
-            (false, Step::Countdown) => {
+            (_, Step::Countdown) => {
                 let age = now.saturating_duration_since(transition.start);
                 if age < COUNTDOWN {
                     Phase::Countdown(digit(age))
@@ -246,16 +247,16 @@ impl Session {
                     Phase::Activating
                 }
             }
-            (false, Step::Applying) => Phase::Activating,
+            (_, Step::Drop) => Phase::Activating,
             (true, Step::Pressed) => Phase::RestorePressed,
-            (true, _) => Phase::Restoring,
+            (_, Step::Restoring) => Phase::Restoring,
         }
     }
 
     /// When the countdown started, until its drop has landed.
     pub fn countdown_since(&self) -> Option<Instant> {
         self.transition
-            .filter(|t| t.step != Step::Pressed && !self.settings.gaming_mode_active)
+            .filter(|t| matches!(t.step, Step::Countdown | Step::Drop))
             .map(|t| t.start)
     }
 
@@ -317,26 +318,27 @@ impl Session {
             transition.follow(self.system.sound_position(), now);
         }
         let countdown = now.saturating_duration_since(transition.start);
+        let change_resolution = transition.change_resolution;
         match transition.step {
             Step::Pressed if now >= transition.start => {
                 transition.step = if gaming {
-                    Step::Applying
+                    Step::Restoring
                 } else {
                     Step::Countdown
                 };
             }
             Step::Countdown if countdown >= COUNTDOWN => {
                 if transition.cues == Cues::Separate {
-                    transition.cues = Cues::Silent;
                     self.system.play(SoundCue::GamingEnter);
                 }
-                // The last hit of the drop is the switch.
-                if countdown >= COUNTDOWN + DROP {
-                    transition.step = Step::Applying;
+                transition.step = Step::Drop;
+                self.apply(change_resolution);
+                if !self.settings.gaming_mode_active || countdown >= COUNTDOWN + DROP {
+                    self.transition = None;
                 }
             }
-            Step::Applying => {
-                let change_resolution = transition.change_resolution;
+            Step::Drop if countdown >= COUNTDOWN + DROP => self.transition = None,
+            Step::Restoring => {
                 self.transition = None;
                 self.apply(change_resolution);
             }

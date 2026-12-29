@@ -1,8 +1,8 @@
 //! The timeline that the countdown shares with its sound.
 //!
 //! `xtask` renders the cues on the same grid: a hit with every digit, pulses
-//! that double with it, and right behind them a drop of three hits. The last
-//! one is the switch.
+//! that double with it, and right behind them a drop of three hits. The first
+//! hit starts setup and the last ends the animation.
 use std::time::Duration;
 
 pub const COUNTDOWN: Duration = Duration::from_secs(3);

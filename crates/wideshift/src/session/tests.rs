@@ -66,8 +66,8 @@ fn a_round_trip_changes_and_restores_everything_in_order() {
 }
 
 #[test]
-fn the_countdown_follows_the_sound_and_shows_each_phase() {
-    let (mut session, _) = ready();
+fn setup_starts_on_the_first_hit_and_the_animation_finishes_on_the_last() {
+    let (mut session, demo) = ready();
     let start = Instant::now();
     let at = |ms| start + PRESS + Duration::from_millis(ms);
     session.switch(true, start);
@@ -82,13 +82,25 @@ fn the_countdown_follows_the_sound_and_shows_each_phase() {
         assert_eq!(session.phase(at(ms)), Phase::Countdown(digit));
     }
     assert!(session.is_blink_bright(at(1100)) && !session.is_blink_bright(at(600)));
-    // The changes wait for the last hit of the drop.
-    for ms in [3000, 3500, 3999, 4000] {
+    let activations = || {
+        demo.0
+            .borrow()
+            .calls
+            .iter()
+            .filter(|c| *c == "activate")
+            .count()
+    };
+    assert_eq!(activations(), 0);
+    for ms in [3000, 3500, 3999] {
         session.tick(at(ms));
+        assert_eq!(activations(), 1);
         assert_eq!(session.phase(at(ms)), Phase::Activating);
+        assert!(session.phase(at(ms)).is_gaming());
+        assert_eq!(session.countdown_since(), Some(at(0)));
     }
     session.tick(at(4000));
     assert_eq!(session.phase(at(4000)), Phase::Gaming);
+    assert_eq!(activations(), 1);
 }
 
 #[test]
@@ -116,6 +128,10 @@ fn the_digits_wait_for_the_sound_and_stay_with_it() {
     assert_eq!(session.countdown_since(), Some(at(560)));
     assert_eq!(hear(&mut session, 2559, 2159), Phase::Countdown(2));
     assert_eq!(hear(&mut session, 2560, 2160), Phase::Countdown(1));
+    assert_eq!(hear(&mut session, 3559, 3159), Phase::Countdown(1));
+    assert!(!session.settings.gaming_mode_active);
+    assert_eq!(hear(&mut session, 3560, 3160), Phase::Activating);
+    assert!(session.settings.gaming_mode_active);
 }
 
 #[test]
@@ -160,15 +176,25 @@ fn a_frozen_playback_position_cannot_hold_the_transition_forever() {
 fn a_failed_activation_cuts_the_drop() {
     let (mut session, demo) = ready();
     demo.0.borrow_mut().failing = vec!["save"];
-    let calls = switch(&mut session, &demo);
-    assert!(calls.contains(&"silence".into()), "{calls:?}");
+    let start = Instant::now();
+    session.switch(true, start);
+    session.tick(start + PRESS);
+    session.tick(start + PRESS + COUNTDOWN);
+    assert!(!session.is_switching());
+    assert!(demo.0.borrow().calls.contains(&"silence".into()));
 }
 
 #[test]
 fn the_drop_still_plays_without_a_prepared_output() {
     let (mut session, demo) = ready();
     demo.0.borrow_mut().failing = vec!["countdown"];
-    let calls = switch(&mut session, &demo);
+    let start = Instant::now();
+    session.switch(true, start);
+    session.tick(start + PRESS);
+    session.tick(start + PRESS + COUNTDOWN);
+    assert!(session.settings.gaming_mode_active);
+    session.tick(start + PRESS + COUNTDOWN + DROP);
+    let calls = &demo.0.borrow().calls;
     let play: Vec<_> = calls.iter().filter(|c| c.starts_with("play")).collect();
     assert_eq!(play, ["play Countdown", "play GamingEnter"]);
 }
