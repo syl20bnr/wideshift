@@ -22,6 +22,8 @@ tempfile = "3"
 tiny-skia = "0.11"
 tray-icon = { version = "0.23.1", default-features = false }
 ueye = { default-features = false, features = ["iced-minimal", "iced-font-sans", "config"], git = "https://github.com/tracel-ai/ueye", tag = "v0.25.3", version = "=0.25.3" }
+# Accelerate scrolling and animated canvases, keeping tiny-skia as the fallback.
+ueye-iced = { default-features = false, features = ["wgpu"], git = "https://github.com/tracel-ai/ueye", tag = "v0.25.3", version = "=0.25.3" }
 ureq = { version = "3.6", default-features = false, features = ["rustls"] }
 windows = { version = "0.62.2", features = [
     "Win32_Devices_Display",

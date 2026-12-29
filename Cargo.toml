@@ -9,7 +9,14 @@ lto = true
 opt-level = "z"
 strip = "symbols"
 
-# The hero draws a frame on every tick, on the processor.
+# Keep Iced and Ueye on the same renderer and windowing patches.
+[patch.crates-io]
+wgpu-hal = { git = "https://github.com/tracel-ai/ueye", tag = "v0.25.3-vendored" }
+iced_graphics = { git = "https://github.com/tracel-ai/ueye", tag = "v0.25.3-vendored" }
+iced_wgpu = { git = "https://github.com/tracel-ai/ueye", tag = "v0.25.3-vendored" }
+winit = { git = "https://github.com/tracel-ai/ueye", tag = "v0.25.3-vendored" }
+
+# Keep the software renderer fast when no GPU is available.
 [profile.dev.package]
 tiny-skia = { opt-level = 3 }
 tiny-skia-path = { opt-level = 3 }
