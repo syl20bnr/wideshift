@@ -1,5 +1,13 @@
 # WideShift changelog
 
+## 4.2.0
+
+### Changed
+
+- Gaming Mode setup starts one second earlier, on the first beat of the enter sound. The animation continues while WideShift applies your settings.
+- Scrolling, animations and window resizing are smoother with Ueye 0.25.3 and GPU acceleration. WideShift falls back to software rendering when no compatible GPU is available.
+- The window stays 540 points wide and can shrink to 454 points tall while keeping the Gaming Mode button fully visible. You can still resize it vertically. The title bar now has only Minimize and Close.
+
 ## 4.1.1
 
 ### Changed

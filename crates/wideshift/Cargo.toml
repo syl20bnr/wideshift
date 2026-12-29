@@ -1,6 +1,6 @@
 [package]
 name = "wideshift"
-version = "4.1.1"
+version = "4.2.0"
 edition = "2024"
 rust-version = "1.100"
 description = "Switch an ultrawide Windows 11 desktop into a focused gaming setup with one button."
